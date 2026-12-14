@@ -46,19 +46,19 @@ export function validateApp(app) {
 }
 
 /**
- * Firestore collection for this app's install rows: `<app name>_data`.
- * "Timer Beta" becomes `timer_beta_data`.
- * @param {string} name
+ * Firestore collection for this app's install rows: `<app id>_data`.
+ * "com.acme.notes" becomes `com_acme_notes_data`. The display name is not used, so two names that slug the same way stay apart.
+ * @param {string} id
  */
-export function installsCollection(name) {
-  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
+export function installsCollection(id) {
+  const slug = id.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
   return `${slug}_data`
 }
 
 /** @param {AppIdentity} app @returns {Output[]} */
 export function appOutputs(app) {
   const source = 'contracts/app.json'
-  const installs = installsCollection(app.name)
+  const installs = installsCollection(app.id)
   return [
     {
       path: OUT.iosIdentity,
@@ -79,7 +79,7 @@ nonisolated enum AppIdentity {
     static let id = ${swiftString(app.id)}
     static let version = ${swiftString(app.version)}
     static let build = ${app.build}
-    /// Firestore collection of FCM installs, the app name plus "_data".
+    /// Firestore collection of FCM installs, the app id plus "_data".
     static let installsCollection = ${swiftString(installs)}
 }
 `,
@@ -103,7 +103,7 @@ object AppIdentity {
     const val ID = ${kotlinString(app.id)}
     const val VERSION = ${kotlinString(app.version)}
     const val BUILD = ${app.build}
-    /** Firestore collection of FCM installs, the app name plus "_data". */
+    /** Firestore collection of FCM installs, the app id plus "_data". */
     const val INSTALLS_COLLECTION = ${kotlinString(installs)}
 }
 `,

@@ -62,6 +62,7 @@
 				A1B2C3D4E5F6000000000083 /* FirebaseMessaging in Frameworks */,
 				A1B2C3D4E5F6000000000084 /* FirebaseFirestore in Frameworks */,
 				A1B2C3D4E5F6000000000086 /* FirebaseCore in Frameworks */,
+				A1B2C3D4E5F6000000000088 /* FirebaseAppCheck in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -140,6 +141,7 @@
 				A1B2C3D4E5F6000000000081 /* FirebaseMessaging */,
 				A1B2C3D4E5F6000000000082 /* FirebaseFirestore */,
 				A1B2C3D4E5F6000000000085 /* FirebaseCore */,
+				A1B2C3D4E5F6000000000087 /* FirebaseAppCheck */,
 			);
 			productName = App;
 			productReference = A1B2C3D4E5F6000000000007 /* App.app */;
@@ -242,6 +244,7 @@
 		A1B2C3D4E5F6000000000083 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3D4E5F6000000000081 /* FirebaseMessaging */; };
 		A1B2C3D4E5F6000000000084 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3D4E5F6000000000082 /* FirebaseFirestore */; };
 		A1B2C3D4E5F6000000000086 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3D4E5F6000000000085 /* FirebaseCore */; };
+		A1B2C3D4E5F6000000000088 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3D4E5F6000000000087 /* FirebaseAppCheck */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXResourcesBuildPhase section */
@@ -429,6 +432,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A1B2C3D4E5F6000000000080 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseCore;
+		};
+		A1B2C3D4E5F6000000000087 /* FirebaseAppCheck */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1B2C3D4E5F6000000000080 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAppCheck;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
