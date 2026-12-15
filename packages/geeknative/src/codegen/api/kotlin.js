@@ -34,6 +34,16 @@ function kotlinFieldType(type, optional) {
   return optional ? `${base}?` : base
 }
 
+/**
+ * A model with `format: password` fields prints them as ***, so logging it never shows a secret.
+ * @param {ApiModel} model
+ */
+function kotlinRedactedToString(model) {
+  if (!model.fields.some((field) => field.secret)) return ''
+  const parts = model.fields.map((field) => `${field.name}=${field.secret ? '***' : `$${field.name}`}`).join(', ')
+  return ` {\n    override fun toString(): String = "${model.name}(${parts})"\n}`
+}
+
 /** @param {ApiContract} api */
 function kotlinModels(api) {
   const classes = api.models
@@ -44,7 +54,7 @@ function kotlinModels(api) {
           return `    val ${field.name}: ${kotlinFieldType(field.type, !field.required)}${defaultValue},`
         })
         .join('\n')
-      return `data class ${model.name}(\n${props}\n)`
+      return `data class ${model.name}(\n${props}\n)${kotlinRedactedToString(model)}`
     })
     .join('\n\n')
   const helpers = api.models.map(kotlinModelJson).join('\n\n')

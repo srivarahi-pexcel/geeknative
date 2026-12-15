@@ -8,7 +8,7 @@
  * @typedef {{ kind: 'array', items: ApiType }} ArrayType
  * @typedef {{ kind: 'void' }} VoidType
  * @typedef {ScalarType | EnumType | RefType | ArrayType | VoidType} ApiType
- * @typedef {{ name: string, type: ApiType, required: boolean }} ApiField
+ * @typedef {{ name: string, type: ApiType, required: boolean, secret: boolean }} ApiField secret: `format: password`, hidden when printed
  * @typedef {{ name: string, fields: ApiField[], task: string }} ApiModel
  * @typedef {{ name: string, in: 'path' | 'query', type: ApiType, required: boolean }} ApiParam
  * @typedef {{

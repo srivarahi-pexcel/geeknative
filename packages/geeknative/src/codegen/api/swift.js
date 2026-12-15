@@ -34,6 +34,19 @@ function swiftFieldType(type, optional) {
   return optional ? `${base}?` : base
 }
 
+/**
+ * A model with `format: password` fields shows them as *** to print, string interpolation, debugPrint
+ * and dump, which all read the mirror, so logging it never shows a secret.
+ * @param {ApiModel} model
+ */
+function swiftRedactedMirror(model) {
+  // `as Any` keeps an optional from warning when it is put in Any.
+  const value = (/** @type {import('./types.js').ApiField} */ field) =>
+    field.secret ? '"***"' : field.required ? field.name : `${field.name} as Any`
+  const children = model.fields.map((field) => `"${field.name}": ${value(field)}`).join(', ')
+  return `    var customMirror: Mirror {\n        Mirror(self, children: [${children}], displayStyle: .struct)\n    }`
+}
+
 /** @param {ApiContract} api */
 function swiftModels(api) {
   const structs = api.models
@@ -41,7 +54,10 @@ function swiftModels(api) {
       const props = model.fields
         .map((field) => `    var ${field.name}: ${swiftFieldType(field.type, !field.required)}`)
         .join('\n')
-      return `nonisolated struct ${model.name}: Codable, Equatable, Sendable {\n${props}\n}`
+      if (!model.fields.some((field) => field.secret)) {
+        return `nonisolated struct ${model.name}: Codable, Equatable, Sendable {\n${props}\n}`
+      }
+      return `nonisolated struct ${model.name}: Codable, Equatable, Sendable, CustomReflectable {\n${props}\n\n${swiftRedactedMirror(model)}\n}`
     })
     .join('\n\n')
   return structs

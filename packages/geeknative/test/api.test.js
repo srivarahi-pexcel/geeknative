@@ -417,3 +417,65 @@ test('a schema cannot shadow a platform type or a generated client', () => {
     (error) => error instanceof CliError && /"ApiStories"/.test(error.message),
   )
 })
+
+test('format: password fields print as *** in Kotlin toString and Swift reflection', () => {
+  const dir = projectWithApi({
+    openapi: '3.1.0',
+    info: { title: 'X', version: '1' },
+    paths: {},
+    components: {
+      schemas: {
+        Session: {
+          type: 'object',
+          required: ['accessToken', 'userId'],
+          properties: {
+            accessToken: { type: 'string', format: 'password' },
+            refreshToken: { type: 'string', format: 'password' },
+            userId: { type: 'string' },
+            deviceName: { type: 'string' },
+          },
+        },
+        Profile: {
+          type: 'object',
+          required: ['name'],
+          properties: { name: { type: 'string' } },
+        },
+      },
+    },
+  }, 'session.json')
+  const outputs = generate(dir)
+
+  const kotlin = outputOf(outputs, 'api/Session.kt')
+  assert.ok(
+    kotlin.includes(
+      'data class Session(\n' +
+        '    val accessToken: String,\n' +
+        '    val deviceName: String? = null,\n' +
+        '    val refreshToken: String? = null,\n' +
+        '    val userId: String,\n' +
+        ') {\n' +
+        '    override fun toString(): String = "Session(accessToken=***, deviceName=$deviceName, refreshToken=***, userId=$userId)"\n' +
+        '}',
+    ),
+    kotlin,
+  )
+  assert.ok(kotlin.includes('data class Profile(\n    val name: String,\n)\n'), kotlin)
+
+  const swift = outputOf(outputs, 'api/Session.swift')
+  assert.ok(
+    swift.includes(
+      'nonisolated struct Session: Codable, Equatable, Sendable, CustomReflectable {\n' +
+        '    var accessToken: String\n' +
+        '    var deviceName: String?\n' +
+        '    var refreshToken: String?\n' +
+        '    var userId: String\n' +
+        '\n' +
+        '    var customMirror: Mirror {\n' +
+        '        Mirror(self, children: ["accessToken": "***", "deviceName": deviceName as Any, "refreshToken": "***", "userId": userId], displayStyle: .struct)\n' +
+        '    }\n' +
+        '}',
+    ),
+    swift,
+  )
+  assert.ok(swift.includes('nonisolated struct Profile: Codable, Equatable, Sendable {\n    var name: String\n}'), swift)
+})

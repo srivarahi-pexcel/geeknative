@@ -165,6 +165,7 @@ function readModel(name, schema, where, schemas) {
     fields.push({
       name: fieldName,
       required: required.has(fieldName),
+      secret: fieldSchema?.format === 'password',
       type: readType(fieldSchema, `${where}.properties.${fieldName}`, schemas),
     })
   }
